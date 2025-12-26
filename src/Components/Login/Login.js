@@ -1,22 +1,39 @@
 import React from 'react';
-
+import { useState } from 'react';
+import { FirebaseContext } from '../../store/FirebaseContext'
+import { useContext } from 'react';
+import { useHistory } from 'react-router-dom';
 import Logo from '../../olx-logo.png';
 import './Login.css';
 
 function Login() {
+  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');
+  const { firebase } = useContext(FirebaseContext)
+  const history = useHistory();
+  const handleLogin = (e) => {
+    e.preventDefault()
+    firebase.auth().signInWithEmailAndPassword(email, password).then(() => {
+      history.push('/home')
+    }).catch((error) => {
+      alert(error.message)
+    })
+
+  }
   return (
     <div>
       <div className="loginParentDiv">
-        <img width="200px" height="200px" src={Logo}></img>
-        <form>
+        <img width="200px" height="200px" src={Logo} alt="OLX Logo"></img>
+        <form onSubmit={handleLogin}>
           <label htmlFor="fname">Email</label>
           <br />
           <input
             className="input"
             type="email"
             id="fname"
+            onChange={(e)=>setEmail(e.target.value)}
             name="email"
-            defaultValue="John"
+            placeholder="Enter your email"
           />
           <br />
           <label htmlFor="lname">Password</label>
@@ -25,8 +42,9 @@ function Login() {
             className="input"
             type="password"
             id="lname"
+            onChange={(e)=>setPassword(e.target.value)}
             name="password"
-            defaultValue="Doe"
+            placeholder="Enter your password"
           />
           <br />
           <br />

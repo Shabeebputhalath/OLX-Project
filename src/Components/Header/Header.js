@@ -1,12 +1,17 @@
-import React from 'react';
-
+import Reac,{useContext} from 'react';
+import { FirebaseContext } from '../../store/FirebaseContext';
+import {AuthContext} from '../../store/FirebaseContext';
 import './Header.css';
 import OlxLogo from '../../assets/OlxLogo';
+import { useHistory } from 'react-router-dom';
 import Search from '../../assets/Search';
 import Arrow from '../../assets/Arrow';
 import SellButton from '../../assets/SellButton';
 import SellButtonPlus from '../../assets/SellButtonPlus';
 function Header() {
+  const history = useHistory();
+  const {user} = useContext(AuthContext);    
+  const {firebase} = useContext(FirebaseContext);
   return (
     <div className="headerParentDiv">
       <div className="headerChildDiv">
@@ -34,10 +39,13 @@ function Header() {
           <Arrow></Arrow>
         </div>
         <div className="loginPage">
-          <span>Login</span>
+          <span>{user ? `Welcome ${user.email}` : 'Login'}</span>
           <hr />
         </div>
-
+        {user && <span onClick={()=>{
+          firebase.auth().signOut();
+          history.push('/login');
+        }}>Log out</span>}
         <div className="sellMenu">
           <SellButton></SellButton>
           <div className="sellMenuContent">
@@ -47,7 +55,7 @@ function Header() {
         </div>
       </div>
     </div>
-  );
+);
 }
 
 export default Header;
